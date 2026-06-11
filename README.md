@@ -1,5 +1,8 @@
 # 🐵 Las Aventuras de Plidor
 
+▶️ **Jugar online:** https://cristiiaanlp.github.io/aventurasplidor/
+*(se publica solo con GitHub Actions; activa Pages en Settings → Pages → Source: **GitHub Actions**)*
+
 Juego web *hypercasual* estilo Poki / CrazyGames. Plidor, un mono con camiseta blanca
 que dice **PLIDOR**, corre automáticamente recogiendo tarros de mayonesa para evolucionar
 en formas cada vez más absurdas y poderosas mientras destruye obstáculos.
@@ -120,6 +123,15 @@ Una campaña hecha a mano con **dificultad creciente** que recorre los 12 mundos
 ### 📲 Instalar como app (PWA)
 Para que sea instalable/offline real necesita servirse por http(s). Desde la carpeta:
 `python -m http.server` y abre `http://localhost:8000`. (Con doble clic en `index.html` funciona igual, pero sin el botón "Instalar".)
+
+### 🎲 Modos de juego y extras (última tanda)
+- **♾️ Modo Sin Fin** con **multiplicador de riesgo**: rozar obstáculos sube el multiplicador (hasta x6) y dispara la puntuación; récord guardado.
+- **⏱️ Contrarreloj**: cada nivel guarda tu **mejor tiempo**, visible en el selector.
+- **💥 Combos de power-ups**: Frenesí + Turbo = **SUPERNOVA** que arrasa la pantalla.
+- **🛠️ Creador de niveles**: ajusta mundo, velocidad, densidad, longitud, modificadores y jefe → **juega y comparte con un código**.
+- **📣 Compartir resultado** (Web Share API o portapapeles).
+- **🏆 Cinemática final** al completar la campaña, con enlace a prestigio y modo sin fin.
+- **🚀 Despliegue automático en GitHub Pages** vía GitHub Actions (`.github/workflows/deploy.yml`).
 
 ### 🎮 Controles ampliados
 - **SHIFT** o **K** / botón 💨 — dash (embestida)

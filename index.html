@@ -332,7 +332,7 @@
     <button class="btn set small" data-i18n="pass" onclick="UI.show('pass')">🎫 PASE</button>
   </div>
   <div class="row">
-    <button class="btn play small" data-i18n="daily" onclick="UI.startDaily()">📅 RETO DIARIO</button>
+    <button class="btn play small" onclick="UI.show('modes')">🎲 MODOS</button>
     <button class="btn mission small" data-i18n="worlds" onclick="UI.show('worldmap')">🗺️ MUNDOS</button>
   </div>
   <div class="row">
@@ -344,6 +344,50 @@
     <button class="btn set small" data-i18n="settings" onclick="UI.show('settings')">⚙️ AJUSTES</button>
   </div>
   <div class="hint">Controles: <b>A/D</b> moverse · <b>ESPACIO</b> saltar · <b>SHIFT</b> dash (embestida).</div>
+</div>
+
+<!-- MODES -->
+<div class="screen" id="modes">
+  <div class="panel-title">🎲 Modos de juego</div>
+  <button class="btn play" onclick="UI.startEndless()">♾️ SIN FIN <span style="font-size:13px">(riesgo×puntos)</span></button>
+  <div class="stat" id="endlessBestTxt">Mejor: 0 pts</div>
+  <button class="btn mission" onclick="UI.startDaily()">📅 RETO DIARIO</button>
+  <div class="stat" id="dailyBestTxt"></div>
+  <button class="btn shop" onclick="UI.show('custom')">🛠️ CREAR NIVEL</button>
+  <button class="btn back small" style="margin-top:10px" onclick="UI.show('menu')">⬅ Volver</button>
+</div>
+
+<!-- CUSTOM LEVEL BUILDER -->
+<div class="screen" id="custom">
+  <div class="panel-title">🛠️ Creador de niveles</div>
+  <div class="card" style="max-width:460px;text-align:left">
+    <div class="set-row"><span>🌍 Mundo</span><select id="cuWorld" style="font-family:inherit;padding:6px;border-radius:8px"></select></div>
+    <div class="set-row"><span>🏃 Velocidad</span><input type="range" class="slider" id="cuSpeed" min="80" max="280" value="120"></div>
+    <div class="set-row"><span>🧱 Densidad</span><input type="range" class="slider" id="cuDens" min="50" max="210" value="100"></div>
+    <div class="set-row"><span>📏 Longitud</span><input type="range" class="slider" id="cuLen" min="400" max="1400" value="800"></div>
+    <div class="set-row" style="border:none;flex-direction:column;align-items:flex-start;gap:8px">
+      <span>🎛️ Modificadores</span><div class="diffrow" id="cuMods" style="flex-wrap:wrap;max-width:100%"></div>
+    </div>
+    <div class="set-row" style="border:none"><span>⚔️ Jefe final</span><div class="switch" id="cuBoss" onclick="UI.cuToggle('boss')"><i></i></div></div>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <button class="btn play small" onclick="UI.playCustom()">▶ JUGAR</button>
+    <button class="btn shop small" onclick="UI.copyCustom()">📋 Código</button>
+    <button class="btn set small" onclick="UI.pasteCustom()">📥 Pegar</button>
+  </div>
+  <button class="btn back small" style="margin-top:10px" onclick="UI.show('menu')">⬅ Volver</button>
+</div>
+
+<!-- FINALE -->
+<div class="screen" id="finale">
+  <div class="panel-title" style="color:var(--yellow)">🏆 ¡CAMPAÑA COMPLETADA!</div>
+  <div style="font-size:64px">🐵👑</div>
+  <div class="stat">Has dominado los 30 niveles de Plidor.</div>
+  <div class="big" id="finaleCoins">+0 🪙</div>
+  <button class="btn shop small" onclick="UI.share()">📣 Compartir</button>
+  <button class="btn play" onclick="UI.prestige()">⭐ PRESTIGIAR</button>
+  <button class="btn mission small" onclick="UI.startEndless()">♾️ Modo Sin Fin</button>
+  <button class="btn back small" onclick="UI.quitToMenu()">🏠 Menú</button>
 </div>
 
 <!-- LEVEL SELECT -->
@@ -456,7 +500,10 @@
   <div class="big" id="lcCoins">+0 🪙</div>
   <div class="stat" id="lcDist">0 m recorridos</div>
   <button class="btn play" style="margin-top:14px" onclick="UI.nextLevel()">➡ SIGUIENTE NIVEL</button>
-  <button class="btn back small" onclick="UI.quitToMenu()">🏠 Menú principal</button>
+  <div class="row">
+    <button class="btn shop small" onclick="UI.share()">📣 Compartir</button>
+    <button class="btn back small" onclick="UI.quitToMenu()">🏠 Menú</button>
+  </div>
 </div>
 
 <!-- GAME OVER -->
@@ -465,8 +512,11 @@
   <div class="stat" id="goDist">0 m</div>
   <div class="big" id="goCoins">+0 🪙</div>
   <div class="stat" id="goRecord"></div>
-  <button class="btn play" style="margin-top:14px" onclick="UI.startGame()">🔁 REINTENTAR</button>
-  <button class="btn back small" onclick="UI.quitToMenu()">🏠 Menú principal</button>
+  <button class="btn play" style="margin-top:14px" onclick="UI.retry()">🔁 REINTENTAR</button>
+  <div class="row">
+    <button class="btn shop small" onclick="UI.share()">📣 Compartir</button>
+    <button class="btn back small" onclick="UI.quitToMenu()">🏠 Menú</button>
+  </div>
 </div>
 
 <!-- PAUSE -->
@@ -536,7 +586,8 @@ const DEFAULT_SAVE = {
   upgrades:{}, pet:false, petOn:true, passClaimed:[], lastGift:0,
   vibeLevel:1, oneHand:false, resume:null, campaign:0,
   stars:{}, ghosts:{}, daily2:{date:'',best:0}, prestige:0, stickers:[],
-  lang:'es', lowQuality:false, fpsCap:0
+  lang:'es', lowQuality:false, fpsCap:0,
+  bestTime:{}, endlessBest:0
 };
 let SAVE = load();
 function load(){
@@ -1006,6 +1057,7 @@ const Game = {
   pet:{x:0,y:0}, event:null, eventT:0, eventCd:16,
   mods:[], densityMul:1, chaosFx:0,
   ghostRec:[], ghostPlay:null, ghostI:0, daily:false,
+  endless:false, timeAttack:false, score:0, riskMul:1, runTime:0, supernovaT:0,
 };
 
 function baseMaxJumps(level){ return (upLvl('jump')>0 || level>=2) ? 2 : 1; }
@@ -1028,7 +1080,9 @@ function dashCdMax(){ return Math.max(0.9, 2.2 - upLvl('dash')*0.4); }
 
 function startLevel(world, level, override){
   const cfg=override||levelConfig(level); // la campaña (o el reto diario) deciden los parámetros
-  Game.daily=!!override;
+  const mode=(override&&override._mode)||'';
+  Game.daily=(mode==='daily'); Game.endless=(mode==='endless');
+  Game.score=0; Game.riskMul=1; Game.runTime=0; Game.supernovaT=0;
   world=cfg.world; Game.world=world; Game.level=level;
   Game.mods=cfg.mods||[]; Game.densityMul=cfg.density||1; Game.chaosFx=0;
   Game.obstacles=[]; Game.mayos=[]; Game.coins=[]; Game.platforms=[]; Game.decos=[];
@@ -1248,7 +1302,7 @@ function loseEvolution(){
   const p=Game.player;
   if(p.level>0){
     p.level--; p.evoPoints=EVO_THRESH[p.level]; p.prevThresh=EVO_THRESH[p.level];
-    p.maxJumps = baseMaxJumps(p.level); Game.combo=0; Game.comboT=0;
+    p.maxJumps = baseMaxJumps(p.level); Game.combo=0; Game.comboT=0; Game.riskMul=1;
     p.invuln=1.2; p.hurtFlash=.6; p.vy=-6; Game.cam.shake=12;
     burst(p.x,p.y,'#ff5d8f',24,{maxSp:6,up:2});
     addPopup(p.x,p.y-40,'-1 NIVEL','#ff5d8f');
@@ -1402,6 +1456,25 @@ function update(dt){
     if(Game.rainT<=0){ Game.rainT=0.16;
       const mx=p.x + rand(60, W*0.55);
       Game.mayos.push({x:mx, y:p.y-rand(220,340), got:false, bob:rand(0,6), fall:true, vy:rand(2,3.5)});
+    }
+  }
+
+  // cronómetro de la partida (contrarreloj)
+  Game.runTime += dt;
+  // modo sin fin: dificultad creciente y puntuación por riesgo
+  if(Game.endless){
+    Game.gameSpeed = 1 + meters()/1400;
+    Game.densityMul = Math.min(1.95, 0.9 + meters()/2500);
+    Game.riskMul = Math.max(1, Game.riskMul - dt*0.6);
+    Game.score += speed*dt*6*Game.riskMul;
+  }
+  // COMBO de power-ups: frenesí + turbo = SUPERNOVA (arrasa la pantalla)
+  if(Game.fx.frenzy>0 && Game.fx.turbo>0){
+    Game.supernovaT-=dt;
+    if(Game.supernovaT<=0){ Game.supernovaT=0.55;
+      addRing(p.x,p.y-30,'#ffd23f',220); Game.flash=Math.max(Game.flash,0.28);
+      for(const ob of Game.obstacles){ if(ob.broke||ob.lethal||ob.flat||ob.tramp) continue;
+        if(Math.abs(ob.x-p.x)<W*0.6){ ob.broke=true; SAVE.stats.breakTotal++; const bb=obBounds(ob); burst(ob.x,(bb.top+bb.bot)/2,'#ffd23f',8,{maxSp:6,up:2}); } }
     }
   }
 
@@ -1573,6 +1646,7 @@ function update(dt){
         const bonus=Math.round((2+Math.round((1-gap/34)*4))*coinMul*coinBonus);
         SAVE.coins+=bonus; Game.runCoins+=bonus;
         addPopup(p.x, p.y-58, '¡CASI! +'+bonus, '#ffd23f'); Audio2.coin();
+        if(Game.endless){ Game.riskMul=Math.min(6, Game.riskMul+0.6); Game.score+=50*Game.riskMul; }
       }
     }
   }
@@ -2594,7 +2668,12 @@ function updateHUD(){
   document.getElementById('hCoins').textContent=SAVE.coins;
   document.getElementById('hDist').textContent=meters();
   document.getElementById('hMayo').textContent=p.evoPoints;
-  document.getElementById('hWorld').textContent=`${WORLDS[Game.world].name} · Nv ${Game.level}`;
+  if(Game.endless){
+    document.getElementById('hWorld').textContent='SIN FIN · ⭐'+Math.floor(Game.score)+' · x'+Game.riskMul.toFixed(1);
+  }else{
+    const tt=Game.runTime, mm=Math.floor(tt/60), ss=Math.floor(tt%60);
+    document.getElementById('hWorld').textContent=`${WORLDS[Game.world].name} · Nv ${Game.level} · ⏱${mm}:${ss<10?'0':''}${ss}`;
+  }
   document.getElementById('evoName').textContent=evo.name;
   // barra de evolución
   let frac=1;
@@ -2617,10 +2696,17 @@ function gameOver(){
   pushRecord(d, Game.world);
   addXP(d*0.5 + Game.runMayo*2 + Game.runCoins*0.3);
   SAVE.resume=null; // la partida ha terminado
-  if(!Game.daily) saveGhost(); else recordDaily();
+  if(Game.endless){ if(Game.score>(SAVE.endlessBest||0)) SAVE.endlessBest=Math.floor(Game.score); }
+  else if(Game.daily) recordDaily(); else saveGhost();
   checkMissions(); save();
-  document.getElementById('goDist').textContent=d+' m recorridos';
-  document.getElementById('goRecord').textContent='🏆 Récord: '+SAVE.record+' m';
+  if(Game.endless){
+    document.getElementById('goDist').textContent='⭐ '+Math.floor(Game.score)+' pts · '+d+' m';
+    document.getElementById('goRecord').textContent='🏆 Mejor sin fin: '+(SAVE.endlessBest||0)+' pts';
+  }else{
+    document.getElementById('goDist').textContent=d+' m recorridos';
+    document.getElementById('goRecord').textContent='🏆 Récord: '+SAVE.record+' m';
+  }
+  Game._shareTxt='🐵 ¡'+(Game.endless?('Modo Sin Fin: '+Math.floor(Game.score)+' pts'):(d+' m'))+' en Las Aventuras de Plidor! ¿Me superas?';
   const gained=Game.runCoins;
   setTimeout(()=>{ hideHUD(); UI.show('gameover'); animateCount(document.getElementById('goCoins'), gained, ' 🪙'); },1100);
 }
@@ -2645,18 +2731,37 @@ function levelComplete(){
   // cromo del jefe
   if(Game.isBoss){ const sid=(Game.level===LEVELS.length)?'stX':('st'+Game.world); if(SAVE.stickers.indexOf(sid)<0){ SAVE.stickers.push(sid); showToast('🎴 ¡Cromo nuevo desbloqueado!'); } }
   if(!Game.daily) saveGhost(); else recordDaily(); // fantasma (campaña) o récord (diario)
+  // mejor tiempo (contrarreloj) por nivel de campaña
+  let timeTxt='';
+  if(!Game.daily && !Game.endless){
+    const bt=SAVE.bestTime[Game.level], now=+Game.runTime.toFixed(1);
+    if(!bt || now<bt){ SAVE.bestTime[Game.level]=now; timeTxt=' · ⏱'+now+'s ¡RÉCORD!'; }
+    else timeTxt=' · ⏱'+now+'s (mejor '+bt+'s)';
+  }
   Audio2.win(); Audio2.voice('win'); Audio2.stopMusic(); vibrate(80);
   burst(Game.player.x,Game.player.y-40,'#ffd23f',50,{maxSp:8,up:3,shape:'star'});
   save(); checkMissions();
+  Game._shareTxt='🐵 ¡Nivel '+Game.level+' superado con '+stars+'★ (rango '+rank+') en Las Aventuras de Plidor!';
   document.getElementById('lcWorld').textContent=(Game.isBoss?'⚔️ JEFE · ':'')+WORLDS[Game.world].name+' · Nivel '+Game.level+' superado';
-  document.getElementById('lcDist').textContent=d+' m · '+Game.runMayo+' mayonesas';
-  setTimeout(()=>{ hideHUD(); UI.show('levelclear'); animateCount(document.getElementById('lcCoins'), reward, ' 🪙'); revealStars(stars,rank); },800);
+  document.getElementById('lcDist').textContent=d+' m · '+Game.runMayo+' mayo'+timeTxt;
+  // ¿final de campaña? cinemática especial
+  const isFinale = (Game.level===LEVELS.length);
+  setTimeout(()=>{ hideHUD();
+    if(isFinale){ showFinale(stars,rank,reward); }
+    else { UI.show('levelclear'); animateCount(document.getElementById('lcCoins'), reward, ' 🪙'); revealStars(stars,rank); }
+  },800);
 }
 function computeStars(){
   const p=Game.player; let s=1;
   if(Game.runMayo >= Math.max(8, Game.levelLen*0.03)) s++;
   if(p.level>=4 || Game.runMayo >= Math.max(16, Game.levelLen*0.055)) s++;
   return clamp(s,1,3);
+}
+function showFinale(stars, rank, reward){
+  UI.show('finale');
+  animateCount(document.getElementById('finaleCoins'), reward, ' 🪙');
+  Game._shareTxt='🏆 ¡He completado la campaña de Las Aventuras de Plidor (30 niveles)! ¿Te atreves?';
+  Audio2.win(); Audio2.voice('win');
 }
 function revealStars(stars, rank){
   const wrap=document.getElementById('lcStars'); const sp=wrap.children;
@@ -2778,6 +2883,12 @@ const UI = {
     if(id==='worldmap') renderWorldMap();
     if(id==='levels') renderLevels();
     if(id==='album') renderAlbum();
+    if(id==='custom') renderCustom();
+    if(id==='modes'){
+      document.getElementById('endlessBestTxt').textContent='Mejor: '+(SAVE.endlessBest||0)+' pts';
+      const db=(SAVE.daily2&&SAVE.daily2.date===todayStr())?SAVE.daily2.best:0;
+      document.getElementById('dailyBestTxt').textContent=db?('Hoy: '+db+' m'):'';
+    }
     if(id==='menu') this.refreshMenuExtras();
     this.refreshTop();
     if(id&&id!=='pause') Game.state = (id==='levelclear'?'clear': id==='gameover'?'over':'menu');
@@ -2892,7 +3003,7 @@ const UI = {
     startLevel(0, lv); // startLevel deriva el mundo del nivel
   },
   nextLevel(){
-    if(Game.daily){ this.quitToMenu(); return; }
+    if(Game.daily || Game.endless || Game.level<1){ this.quitToMenu(); return; } // los modos no encadenan
     document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
     showHUD();
     startLevel(0, Game.level+1);
@@ -2903,10 +3014,43 @@ const UI = {
     const world=Math.floor(rng()*WORLDS.length);
     const pool=['fast','dense','dark','fog','lethal','starve'];
     const mods=pool.filter(()=>rng()<0.4);
-    const cfg={ world, name:'Reto Diario', len:1000, speed:1.4+rng()*0.6, density:1.2+rng()*0.6, mods, boss:rng()<0.4 };
+    const cfg={ world, name:'Reto Diario', len:1000, speed:1.4+rng()*0.6, density:1.2+rng()*0.6, mods, boss:rng()<0.4, _mode:'daily' };
     Audio2.init(); Audio2.resume();
     document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
     showHUD(); startLevel(world, 9999, cfg);
+  },
+  startEndless(){
+    const world=Math.floor(Math.random()*WORLDS.length);
+    const cfg={ world, name:'Modo Sin Fin', len:Infinity, speed:1.0, density:0.9, mods:[], boss:false, _mode:'endless' };
+    Audio2.init(); Audio2.resume();
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    showHUD(); startLevel(world, -1, cfg);
+  },
+  retry(){ if(Game.endless) this.startEndless(); else if(Game.daily) this.startDaily(); else if(Game.level<1) this.playCustom(); else this.playLevel(Game.level||1); },
+  share(){
+    const txt=Game._shareTxt||'🐵 ¡Juega a Las Aventuras de Plidor!';
+    const url=(location.href||'').split('#')[0];
+    const full=txt+(url?(' '+url):'');
+    if(navigator.share){ navigator.share({title:'Las Aventuras de Plidor', text:txt, url}).catch(()=>{}); }
+    else if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(full).then(()=>showToast('📋 ¡Resultado copiado!')).catch(()=>window.prompt('Copia y comparte:',full)); }
+    else window.prompt('Copia y comparte:',full);
+  },
+  /* ---- creador de niveles ---- */
+  cuToggleMod(m){ const i=customCfg.mods.indexOf(m); if(i>=0) customCfg.mods.splice(i,1); else customCfg.mods.push(m); renderCustom(); },
+  cuToggle(k){ customCfg[k]=!customCfg[k]; renderCustom(); },
+  buildCu(){ customCfg.speed=(+document.getElementById('cuSpeed').value)/100; customCfg.density=(+document.getElementById('cuDens').value)/100; customCfg.len=+document.getElementById('cuLen').value; customCfg.world=+document.getElementById('cuWorld').value; },
+  playCustom(){ this.buildCu(); const c=customCfg;
+    const cfg={ world:c.world, name:'Nivel a medida', len:c.len, speed:c.speed, density:c.density, mods:c.mods.slice(), boss:!!c.boss, _mode:'custom' };
+    Audio2.init(); Audio2.resume(); document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); showHUD(); startLevel(c.world, -2, cfg);
+  },
+  copyCustom(){ this.buildCu(); const c=customCfg;
+    const code=btoa(JSON.stringify([c.world, Math.round(c.speed*100), Math.round(c.density*100), c.len, c.mods.join(','), c.boss?1:0]));
+    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(code).then(()=>showToast('📋 ¡Código copiado!')).catch(()=>window.prompt('Código del nivel:',code)); }
+    else window.prompt('Código del nivel:',code);
+  },
+  pasteCustom(){ const code=window.prompt('Pega el código del nivel:'); if(!code) return;
+    try{ const a=JSON.parse(atob(code.trim())); customCfg={ world:+a[0]||0, speed:(+a[1]||120)/100, density:(+a[2]||100)/100, len:+a[3]||800, mods:(a[4]||'').split(',').filter(Boolean), boss:!!a[5] }; renderCustom(); showToast('✅ Código cargado'); }
+    catch(e){ showToast('❌ Código inválido'); }
   },
   quitToMenu(){ Audio2.stopMusic(); hideHUD(); Game.started=false; this.show('menu'); },
   pause(){ if(Game.state!=='playing')return; Game.state='paused'; Audio2.stopMusic(); document.getElementById('hud').classList.remove('active'); document.getElementById('touch').classList.remove('active'); document.getElementById('pause').classList.add('active'); },
@@ -3009,6 +3153,20 @@ function renderUpgrades(){
   }
 }
 
+/* ---------- creador de niveles ---------- */
+let customCfg={ world:0, speed:1.2, density:1.0, len:800, mods:[], boss:false };
+const CU_MODS=['fast','dense','dark','fog','lethal','starve','invert'];
+function renderCustom(){
+  const ws=document.getElementById('cuWorld');
+  if(ws.options.length!==WORLDS.length) ws.innerHTML=WORLDS.map((w,i)=>'<option value="'+i+'">'+(i+1)+'. '+w.name+'</option>').join('');
+  ws.value=customCfg.world;
+  document.getElementById('cuSpeed').value=Math.round(customCfg.speed*100);
+  document.getElementById('cuDens').value=Math.round(customCfg.density*100);
+  document.getElementById('cuLen').value=customCfg.len;
+  document.getElementById('cuBoss').classList.toggle('on', !!customCfg.boss);
+  document.getElementById('cuMods').innerHTML=CU_MODS.map(m=>'<div class="diffbtn'+(customCfg.mods.indexOf(m)>=0?' on':'')+'" onclick="UI.cuToggleMod(\''+m+'\')">'+m+'</div>').join('');
+}
+
 /* ---------- render álbum de cromos ---------- */
 function renderAlbum(){
   const got=SAVE.stickers||[];
@@ -3035,8 +3193,8 @@ function renderLevels(){
     card.className='lvcard'+(done?' done':'')+(isNext?' next':'')+(!unlocked?' locked':'')+(cfg.boss?' boss':'')+(isFinal?' final':'');
     card.style.background=card.style.background||('linear-gradient('+WORLDS[cfg.world].sky[0]+'33,'+WORLDS[cfg.world].sky[1]+'22)');
     const tag = isFinal?'💀' : cfg.boss?'⚔️' : done?'✓' : unlocked?'▶' : '🔒';
-    const st=SAVE.stars[n]||0;
-    card.innerHTML='<div class="lvn">'+n+'</div><div class="lvtag">'+tag+'</div><div class="lvt">'+cfg.name+'</div><div class="lvstars">'+'★'.repeat(st)+'</div>';
+    const st=SAVE.stars[n]||0; const bt=SAVE.bestTime[n];
+    card.innerHTML='<div class="lvn">'+n+'</div><div class="lvtag">'+tag+'</div><div class="lvt">'+cfg.name+'</div><div class="lvstars">'+'★'.repeat(st)+(bt?(' ⏱'+bt+'s'):'')+'</div>';
     if(unlocked) card.onclick=()=>UI.playLevel(n);
     grid.appendChild(card);
   });
@@ -3289,3 +3447,4 @@ const LOAD_TIPS=[
 </script>
 </body>
 </html>
+ 
