@@ -1,0 +1,14 @@
+{
+  "name": "Las Aventuras de Plidor",
+  "short_name": "Plidor",
+  "description": "Runner hypercasual: corre, recoge mayonesa y evoluciona.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#1a1030",
+  "theme_color": "#ffd23f",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
